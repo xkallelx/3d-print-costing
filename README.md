@@ -1,6 +1,6 @@
 # 3D Print Costing
 
-An offline-capable, installable Progressive Web App for estimating 3D-print production costs and pricing in Philippine pesos.
+An offline-capable, installable Progressive Web App (PWA) for estimating 3D-print production costs and pricing in Philippine pesos.
 
 ## Included
 - Step-by-step costing workflow (product details, reference images, slicer values, per-piece extras, summary)
@@ -15,6 +15,8 @@ An offline-capable, installable Progressive Web App for estimating 3D-print prod
 For a quick preview, open `index.html` in a modern browser. PWA installation and offline caching require serving the folder over HTTPS or localhost.
 
 ## Install on Android
+
+**Important:** Upload the *contents* of the `3d-print-costing` folder to the root of the GitHub repository (so `index.html` and `manifest.webmanifest` sit beside each other). Do not upload the parent folder as an extra nested directory.
 1. Upload the contents of this folder to a GitHub repository.
 2. Enable GitHub Pages for the repository (Deploy from a branch, `main`, root).
 3. Open the published HTTPS Pages URL in Chrome on Android.
