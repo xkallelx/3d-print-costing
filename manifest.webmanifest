@@ -11,8 +11,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#111419",
-  "theme_color": "#171a20",
+  "background_color": "#0d1117",
+  "theme_color": "#10151c",
   "prefer_related_applications": false,
   "icons": [
     {

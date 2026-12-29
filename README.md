@@ -31,6 +31,9 @@ For a quick preview, open `index.html` in a modern browser. PWA installation and
 - Channel price = price / (1 - fee), rounded up to P1 (Direct and FB Marketplace fees default to 0%)
 - Bulk price is rounded up to P1 and never below cost
 
+## v1.2.0
+New theme and app icon. Calculations and stored data are unchanged.
+
 ## Data
 Stored in this browser's IndexedDB, one row per record. v1.0.x data is copied on first run. Export JSON backups regularly; devices do not sync.
 Do not roll back to v1.0.2 in the same browser: it cannot open the upgraded database.
