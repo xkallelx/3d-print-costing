@@ -29,7 +29,7 @@ For a quick preview, open `index.html` in a modern browser. PWA installation and
 - Shared plate costs are divided by pieces produced on that plate.
 - Hardware, packaging and labor are entered per finished piece.
 - Suggested retail is currently 2× estimated unit cost, rounded up to the next ₱10. This is an editable design assumption in the source code; it is not a guaranteed market price.
-- Bulk discounts are configurable in Settings. Bulk prices are floored at unit production cost to avoid showing a loss before other business overhead.
+- Bulk discounts are configurable in Settings; bulk prices round up to the next ₱1. Bulk prices are floored at unit production cost to avoid showing a loss before other business overhead.
 
 ## Important assumptions
-The initial average printer power default is 150 W and should be replaced with a measured or manufacturer-supported average for your actual setup. Electricity cost is an estimate. The app does not yet use OCR to extract slicer values from screenshots; images are saved as references and values are entered manually. Data is stored in the current browser's local storage, so export JSON backups regularly. Local storage is not automatically synchronized between devices.
+The initial average printer power default is 150 W and should be replaced with a measured or manufacturer-supported average for your actual setup. Electricity cost is an estimate. The app does not yet use OCR to extract slicer values from screenshots; images are saved as references and values are entered manually. Data is stored in the current browser's IndexedDB (older local storage data is read on first run), so export JSON backups regularly. Local storage is not automatically synchronized between devices.
