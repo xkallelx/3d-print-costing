@@ -34,6 +34,13 @@ For a quick preview, open `index.html` in a modern browser. PWA installation and
 ## v1.2.0
 New theme and app icon. Calculations and stored data are unchanged.
 
+## v1.3.0
+- Labor = minutes x hourly rate (per plate shared across pieces, plus per piece), plus optional fixed labor
+- Design license cost per piece; monthly overhead spread over monthly print hours
+- Price by markup or target margin
+- Order quote: design/setup time, order packaging, rush fee
+- Slicer screenshot upload removed; screenshots already saved are kept
+
 ## Data
 Stored in this browser's IndexedDB, one row per record. v1.0.x data is copied on first run. Export JSON backups regularly; devices do not sync.
 Do not roll back to v1.0.2 in the same browser: it cannot open the upgraded database.
