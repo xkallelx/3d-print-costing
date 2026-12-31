@@ -33,3 +33,6 @@ For a quick preview, open `index.html` in a modern browser. PWA installation and
 
 ## Important assumptions
 The initial average printer power default is 150 W and should be replaced with a measured or manufacturer-supported average for your actual setup. Electricity cost is an estimate. The app does not yet use OCR to extract slicer values from screenshots; images are saved as references and values are entered manually. Data is stored in the current browser's IndexedDB (older local storage data is read on first run), so export JSON backups regularly. Local storage is not automatically synchronized between devices.
+
+## Version
+BETA v1.1.0. For each release, change VERSION in index.html and the header label, and the cache name in sw.js, so installed apps show the Update button.
