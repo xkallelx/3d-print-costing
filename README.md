@@ -8,7 +8,6 @@ An offline-capable, installable Progressive Web App (PWA) for estimating 3D-prin
 - Electricity and printer depreciation allocation across plate quantity
 - Per-piece hardware, packaging and labor (labor entered for each costing)
 - Suggested retail and configurable bulk discount brackets
-- Order quote with shareable customer image, edit and reprice, filament library, backup reminder, sliced-file import
 - Local product records, profit analysis, JSON backup/restore and CSV export
 - Offline caching through a service worker
 
@@ -23,28 +22,14 @@ For a quick preview, open `index.html` in a modern browser. PWA installation and
 3. Open the published HTTPS Pages URL in Chrome on Android.
 4. Open Chrome's menu and choose **Install app** or **Add to Home screen**.
 
-## Cost model (v1.1.0)
-- Print cost per plate = filament + electricity + depreciation + maintenance
-- Failed-print allowance = print cost x f / (1 - f), where f is the failure rate (default 5%)
-- Cost per piece = (print cost + allowance) / pieces per plate + hardware + packaging + labor
-- Retail = cost x markup (default 2), rounded up to the chosen step (default P10); markup on labor can be turned off
-- Channel price = price / (1 - fee), rounded up to P1 (Direct and FB Marketplace fees default to 0%)
-- Bulk price is rounded up to P1 and never below cost
+## Cost model
+- Filament = grams × price per kg ÷ 1000
+- Electricity = print hours × (average printer watts ÷ 1000) × electricity rate per kWh
+- Depreciation per hour = (purchase price − residual value) ÷ (useful life years × productive hours per year)
+- Shared plate costs are divided by pieces produced on that plate.
+- Hardware, packaging and labor are entered per finished piece.
+- Suggested retail is currently 2× estimated unit cost, rounded up to the next ₱10. This is an editable design assumption in the source code; it is not a guaranteed market price.
+- Bulk discounts are configurable in Settings; bulk prices round up to the next ₱1. Bulk prices are floored at unit production cost to avoid showing a loss before other business overhead.
 
-## v1.2.0
-New theme and app icon. Calculations and stored data are unchanged.
-
-## v1.3.0
-- Labor = minutes x hourly rate (per plate shared across pieces, plus per piece), plus optional fixed labor
-- Design license cost per piece; monthly overhead spread over monthly print hours
-- Price by markup or target margin
-- Order quote: design/setup time, order packaging, rush fee
-- Slicer screenshot upload removed; screenshots already saved are kept
-
-## Data
-Stored in this browser's IndexedDB, one row per record. v1.0.x data is copied on first run. Export JSON backups regularly; devices do not sync.
-Do not roll back to v1.0.2 in the same browser: it cannot open the upgraded database.
-Close other tabs of the old version before first opening v1.1.0.
-
-## Sliced file import
-Reads `.gcode.3mf` (Metadata/slice_info.config) or `.gcode` comments. Check the imported values against the slicer.
+## Important assumptions
+The initial average printer power default is 150 W and should be replaced with a measured or manufacturer-supported average for your actual setup. Electricity cost is an estimate. The app does not yet use OCR to extract slicer values from screenshots; images are saved as references and values are entered manually. Data is stored in the current browser's IndexedDB (older local storage data is read on first run), so export JSON backups regularly. Local storage is not automatically synchronized between devices.
