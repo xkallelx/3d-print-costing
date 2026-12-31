@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Storage test</title>
+<style>body{margin:0;padding:14px;background:#141b24;color:#f4f7fa;font:13px/1.4 system-ui,sans-serif}h1{font-size:18px;margin:0}h2{font-size:14px;color:#f79a52;margin:14px 0 4px}p{margin:4px 0;word-break:break-word}.ok{color:#64c69a}.bad{color:#ff8d8d}iframe{position:absolute;left:-9999px}</style></head><body>
+<h1>Storage test (read-only)</h1><p>Please send a screenshot of this whole page.</p><div id="out"></div>
+<script>
+const out=document.getElementById('out');
+function line(text,cls){const p=document.createElement(cls==='h'?'h2':'p');p.textContent=(cls==='ok'?'✓ ':cls==='bad'?'✗ ':'')+text;p.className=cls||'';out.appendChild(p)}
+const why=e=>e?`${e.name||'Error'}: ${e.message||e}`:'unknown error';
+const limit=(p,ms=8000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('no response after '+ms/1000+' s')),ms))]);
+async function step(name,fn){const t=performance.now();try{const r=await limit(fn());line(`${name}: ${r} (${Math.round(performance.now()-t)} ms)`,'ok')}catch(e){line(`${name} FAILED. ${why(e)}`,'bad')}}
+// never creates the database: an upgrade means it did not exist, so abort
+const open=()=>new Promise((ok,no)=>{const q=indexedDB.open('print-costing');let fresh=false;q.onupgradeneeded=()=>{fresh=true;q.transaction.abort()};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(fresh?new Error('no database exists yet'):q.error);q.onblocked=()=>no(new Error('blocked by another open tab'))});
+const get=(d,k)=>new Promise((ok,no)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+function appRun(){return new Promise(async(ok,no)=>{try{let html=await(await fetch('./index.html')).text();const hook="catch{locked=true;";const version=(html.match(/VERSION='([^']+)'/)||[])[1];
+if(!html.includes(hook))return no(new Error('cannot hook app version '+version));
+const errs=[];window.report=e=>errs.push(why(e)+(e&&e.stack?' | '+e.stack.split('\n').slice(1,3).join(' '):''));
+const guard="<script>onerror=(m,s,l,c,e)=>parent.report(e||m);onunhandledrejection=e=>parent.report(e.reason);for(const k of ['put','add','delete','clear'])IDBObjectStore.prototype[k]=()=>{throw new DOMException('blocked by test','ReadOnlyError')};Storage.prototype.setItem=()=>{};<\/script>";
+html=html.replace('<head>','<head>'+guard).replace(hook,'catch(err){parent.report(err);locked=true;');
+const f=document.createElement('iframe');f.srcdoc=html;document.body.appendChild(f);
+setTimeout(()=>{const msg=f.contentDocument.getElementById('toast')?.textContent||'';f.remove();errs.length?no(new Error('v'+version+' → '+errs.join(' ; '))):ok('v'+version+' loaded'+(msg?', message: '+msg:' with no warning'))},5000)}catch(e){no(e)}})}
+async function run(label){line(label,'h');let d,exists=true;
+await step('Open storage',async()=>{try{d=await open()}catch(e){if(/no database/.test(e.message))exists=false;throw e}return 'version '+d.version+', stores: '+[...d.objectStoreNames].join(', ')});
+if(d){let data;
+await step('Read saved products',async()=>{data=await get(d,'db');return data?data.records.length+' products':'nothing saved yet'});
+await step('Read photos',async()=>{let n=0,missing=0;for(const r of data?.records||[])for(const k of ['productPhoto','slicerImage'])if(String(r[k]).startsWith('img:')){n++;if(!await get(d,r[k]))missing++}return n+' stored, '+missing+' missing'});
+await step('Read unfinished costing',async()=>{const w=await get(d,'draft');return w?'found, step '+w.step:'none'});d.close()}
+await step('Old-format data',async()=>{const v=localStorage.getItem('printCosting.v1');return v?JSON.parse(v).records.length+' products':'none'});
+await step('Space',async()=>{const e=await navigator.storage.estimate();return (e.usage/1048576).toFixed(1)+' MB used of '+Math.round(e.quota/1048576)+' MB, protected: '+await navigator.storage.persisted()});
+if(exists)await limit(appRun(),12000).then(r=>line('App loading: '+r,'ok'),e=>line('App loading FAILED. '+why(e),'bad'))}
+(async()=>{await run('First try');await new Promise(r=>setTimeout(r,2000));await run('Second try');line('Finished','h');line(navigator.userAgent)})();
+</script></body></html>
