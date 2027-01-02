@@ -1,4 +1,4 @@
-const CACHE='print-costing-v1-4-0';
+const CACHE='print-costing-v1-4-1';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/app3-192.png','./icons/app3-512.png','./icons/app3-maskable-192.png','./icons/app3-maskable-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'}))))));
 self.addEventListener('message',e=>{if(e.data==='update')self.skipWaiting()});
